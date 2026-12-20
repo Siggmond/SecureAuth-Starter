@@ -91,6 +91,20 @@ async function login(agent: TestAgent, email: string, password: string): Promise
 }
 
 describe("SecureAuth API", () => {
+  it("returns a generic validation error for an invalid registration email", async () => {
+    const { app, emailService } = buildTestContext();
+    const agent = request.agent(app);
+    const token = await csrf(agent);
+
+    await agent
+      .post("/api/auth/register")
+      .set("x-csrf-token", token)
+      .send({ email: "invalid", name: "Secure User", password: "StrongPassword123" })
+      .expect(400, { error: { code: "VALIDATION_ERROR", message: "Invalid request." } });
+
+    expect(emailService.list()).toHaveLength(0);
+  });
+
   it("registers a user and sends a local verification email", async () => {
     const { app, repository, emailService } = buildTestContext();
     const agent = request.agent(app);

@@ -403,7 +403,7 @@ SecureAuth-Starter/
 
 Install:
 
-- Node.js 20+
+- Node.js 20.19+ (20.x) or 22.12+
 - npm
 - Docker Desktop
 - Git
