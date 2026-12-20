@@ -18,6 +18,9 @@ export function AdminUsersView() {
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const [saving, setSaving] = useState("");
+  const [message, setMessage] = useState("");
+
   async function load() {
     setIsRefreshing(true);
     try {
@@ -29,7 +32,9 @@ export function AdminUsersView() {
       setLogs(logsResponse.logs);
       setError(null);
     } catch {
-      setError("Admin access is required.");
+      setUsers([]);
+      setLogs([]);
+      setError("Could not load users. Check your connection and administrator access.");
     } finally {
       setIsRefreshing(false);
     }
@@ -40,11 +45,21 @@ export function AdminUsersView() {
   }, []);
 
   async function updateRole(userId: string, role: User["role"]) {
-    const response = await apiFetch<{ user: User }>(`/api/admin/users/${userId}/role`, {
-      method: "PATCH",
-      body: JSON.stringify({ role })
-    });
-    setUsers((current) => current.map((user) => (user.id === userId ? response.user : user)));
+    if (saving || !window.confirm("Change this account to " + role.toLowerCase() + "?")) return;
+    setSaving(userId);
+    setMessage("");
+    try {
+      await apiFetch("/api/admin/users/" + userId + "/role", {
+        method: "PATCH",
+        body: JSON.stringify({ role })
+      });
+      setMessage("Role updated.");
+      await load();
+    } catch {
+      setError("Could not confirm this role change. Refresh the user list before trying again.");
+    } finally {
+      setSaving("");
+    }
   }
 
   return (
@@ -54,7 +69,13 @@ export function AdminUsersView() {
           <ArrowLeft aria-hidden="true" size={18} />
           Dashboard
         </Link>
-        <button className="icon-button" type="button" onClick={load} aria-label="Refresh" disabled={isRefreshing}>
+        <button
+          className="icon-button"
+          type="button"
+          onClick={load}
+          aria-label="Refresh"
+          disabled={isRefreshing || !!saving}
+        >
           <RefreshCw aria-hidden="true" size={18} />
         </button>
       </nav>
@@ -69,6 +90,11 @@ export function AdminUsersView() {
 
       {error ? <p className="notice error">{error}</p> : null}
 
+      {message && !error && (
+        <p role="status" className="notice success">
+          {message}
+        </p>
+      )}
       <div className="table-shell">
         <table>
           <thead>
@@ -82,11 +108,16 @@ export function AdminUsersView() {
           <tbody>
             {users.map((user) => (
               <tr key={user.id}>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.emailVerifiedAt ? "Verified" : "Pending"}</td>
-                <td>
-                  <select value={user.role} onChange={(event) => void updateRole(user.id, event.target.value as User["role"])}>
+                <td data-label="Name">{user.name}</td>
+                <td data-label="Email">{user.email}</td>
+                <td data-label="Status">{user.emailVerifiedAt ? "Verified" : "Pending"}</td>
+                <td data-label="Role">
+                  <select
+                    aria-label={"Role for " + user.name}
+                    disabled={!!saving || isRefreshing}
+                    value={user.role}
+                    onChange={(event) => void updateRole(user.id, event.target.value as User["role"])}
+                  >
                     <option value="USER">User</option>
                     <option value="ADMIN">Admin</option>
                   </select>
@@ -101,7 +132,7 @@ export function AdminUsersView() {
         <h2>Recent audit events</h2>
         {logs.slice(0, 8).map((log) => (
           <article key={log.id} className="audit-item">
-            <span>{log.action}</span>
+            <span>{log.action.replaceAll("_", " ")}</span>
             <strong>{log.success ? "success" : "failed"}</strong>
             <time>{new Date(log.createdAt).toLocaleString()}</time>
           </article>
