@@ -137,6 +137,30 @@ This repository demonstrates secure software engineering practices around authen
 
 ## Project Screenshots
 
+### Newer local interface
+
+These screenshots show a newer local build. The source in this repository still uses the earlier blue interface shown below.
+
+#### Desktop
+
+| Sign-in | Registration |
+| --- | --- |
+| ![Sign-in](apps/web/src/assets/01-Sign-in.png) | ![Registration](apps/web/src/assets/02-Registration.png) |
+| Account | Administration |
+| ![Account](apps/web/src/assets/03-Account.png) | ![Administration](apps/web/src/assets/04-Administration.png) |
+| Recovery | |
+| ![Recovery](apps/web/src/assets/05-Recovery.png) | |
+
+#### Mobile
+
+| Sign-in | Account |
+| --- | --- |
+| ![Mobile sign-in](apps/web/src/assets/Mobile-Sign-in.png) | ![Mobile account](apps/web/src/assets/Mobile-Account.png) |
+| Administration | Recovery |
+| ![Mobile administration](apps/web/src/assets/Mobile-Admin.png) | ![Mobile recovery](apps/web/src/assets/Mobile-Recovery.png) |
+
+### Earlier interface and verification
+
 ### Protected User Dashboard
 
 ![Protected dashboard](apps/web/src/assets/02-protected-dashboard.png)
@@ -375,7 +399,7 @@ SecureAuth-Starter/
 
 Install:
 
-- Node.js 20+
+- Node.js 20.19+ (20.x) or 22.12+
 - npm
 - Docker Desktop
 - Git
