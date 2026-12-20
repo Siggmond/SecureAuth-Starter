@@ -2,20 +2,25 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, XCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../lib/api";
+import { AccessLayout } from "./AccessLayout";
+import { SendLink } from "./SendLink";
 
 export function VerifyEmailView() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
-  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
+  return <Verification key={token} token={token} />;
+}
+
+function Verification({ token }: { token: string }) {
+  const [status, setStatus] = useState<"loading" | "success" | "error">(token ? "loading" : "error");
+  const started = useRef(false);
 
   useEffect(() => {
-    if (!token) {
-      setStatus("error");
-      return;
-    }
+    // The link is single-use. React can replay effects in development.
+    if (!token || started.current) return;
+    started.current = true;
 
     void apiFetch("/api/auth/email-verification/confirm", {
       method: "POST",
@@ -26,14 +31,26 @@ export function VerifyEmailView() {
   }, [token]);
 
   return (
-    <main className="app-shell centered">
-      <section className="empty-state">
-        {status === "success" ? <CheckCircle2 aria-hidden="true" size={34} /> : <XCircle aria-hidden="true" size={34} />}
-        <h1>{status === "loading" ? "Verifying email" : status === "success" ? "Email verified" : "Verification failed"}</h1>
-        <Link className="primary-link" href="/">
-          Go to login
+    <AccessLayout>
+      <section>
+        <h1 aria-live="polite">
+          {status === "loading"
+            ? "Verifying email"
+            : status === "success"
+              ? "Email verified"
+              : "Verification failed"}
+        </h1>
+        {status === "success" && <p className="lead">You can now sign in to your account.</p>}
+        {status === "error" && (
+          <>
+            <p className="lead">Check the link in your email or request a new one.</p>
+            <SendLink verify />
+          </>
+        )}
+        <Link className="back" href="/">
+          Back to sign in
         </Link>
       </section>
-    </main>
+    </AccessLayout>
   );
 }

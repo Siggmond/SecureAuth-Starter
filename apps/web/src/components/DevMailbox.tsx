@@ -37,7 +37,7 @@ export function DevMailbox() {
       <nav className="topbar">
         <Link className="icon-link" href="/">
           <ArrowLeft aria-hidden="true" size={18} />
-          Login
+          Sign in
         </Link>
         <button className="icon-button" type="button" onClick={load} aria-label="Refresh mailbox">
           <RefreshCw aria-hidden="true" size={18} />
@@ -53,6 +53,9 @@ export function DevMailbox() {
       </section>
 
       {error ? <p className="notice error">{error}</p> : null}
+      {!error && emails.length === 0 && (
+        <p role="status">No local mail yet. Refresh after requesting an email.</p>
+      )}
       <div className="mail-list">
         {emails.map((email) => (
           <article className="mail-item" key={email.id}>
