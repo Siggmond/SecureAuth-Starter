@@ -13,10 +13,10 @@
   "dependencies": {
     "@secureauth/shared": "1.0.0",
     "lucide-react": "^0.511.0",
-    "next": "16.3.0-canary.24",
+    "next": "16.5.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "zod": "^3.25.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",
@@ -28,10 +28,10 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.0",
     "eslint": "^9.27.0",
-    "eslint-config-next": "16.3.0-canary.24",
+    "eslint-config-next": "16.5.3",
     "jsdom": "^26.1.0",
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.32.0",
-    "vitest": "^3.1.0"
+    "vitest": "4.1.12"
   }
 }
